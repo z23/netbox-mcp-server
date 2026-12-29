@@ -4,6 +4,9 @@ RUN pip install --root-user-action=ignore --no-cache-dir --upgrade pip \
     && pip install --root-user-action=ignore --no-cache-dir uv
 
 ENV UV_LINK_MODE=copy
+# Require uv to use the base image's system Python so .venv/bin/python never
+# points at a managed interpreter under /root that is absent from the runtime stage.
+ENV UV_PYTHON_DOWNLOADS=never
 
 WORKDIR /app
 
@@ -38,6 +41,8 @@ ENV PYTHONUNBUFFERED=1
 
 RUN apk update && apk upgrade --no-cache \
     && apk add --no-cache ca-certificates \
+    && python -m pip uninstall -y --root-user-action=ignore pip \
+    && rm -rf /usr/local/lib/python*/ensurepip \
     && addgroup -g 1000 appuser \
     && adduser -D -u 1000 -G appuser appuser
 
