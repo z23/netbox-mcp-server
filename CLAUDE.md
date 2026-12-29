@@ -10,7 +10,7 @@ A [Model Context Protocol](https://modelcontextprotocol.io/) server that enables
 
 ## Tech Stack
 
-- **Python**: >=3.11, <3.15
+- **Python**: >=3.11, <3.16
 - **Package Manager**: uv
 - **MCP Framework**: FastMCP >=3.0.0
 - **HTTP Client**: httpx
@@ -229,7 +229,7 @@ The two that most affect how you reason about a deployment:
 
 There is an automated suite: pytest + pytest-cov, declared in `pyproject.toml`
 under `[dependency-groups] dev`. Run it with `uv run pytest`. CI runs it on
-Python 3.11–3.14 along with `ruff check .` and `ruff format --check .`; all three
+Python 3.11–3.15 along with `ruff check .` and `ruff format --check .`; all three
 must pass. Never report work as done without running them.
 
 `tests/conftest.py` holds an autouse fixture restoring the module-level state

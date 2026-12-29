@@ -1,9 +1,12 @@
-FROM python:3.14-alpine3.23@sha256:02da11a8d221ca167aa07de20b3cd7104c1f01227f4b02b1fa13cf6517280a81 AS builder
+FROM python:3.15-alpine3.23@sha256:32f06114a111c2467804d06194c5584f16804a78cfaf427fb1fcbb0b3391d0f1 AS builder
 
 RUN pip install --root-user-action=ignore --no-cache-dir --upgrade pip \
     && pip install --root-user-action=ignore --no-cache-dir uv
 
 ENV UV_LINK_MODE=copy
+# Require uv to use the base image's system Python so .venv/bin/python never
+# points at a managed interpreter under /root that is absent from the runtime stage.
+ENV UV_PYTHON_DOWNLOADS=never
 
 WORKDIR /app
 
@@ -18,7 +21,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev
 
 
-FROM python:3.14-alpine3.23@sha256:02da11a8d221ca167aa07de20b3cd7104c1f01227f4b02b1fa13cf6517280a81
+FROM python:3.15-alpine3.23@sha256:32f06114a111c2467804d06194c5584f16804a78cfaf427fb1fcbb0b3391d0f1
 
 # Populated by CI from the tag and commit being published; see docker-publish.yml.
 # Defaults keep a local `docker build` honest rather than claiming a real release.
@@ -38,6 +41,8 @@ ENV PYTHONUNBUFFERED=1
 
 RUN apk update && apk upgrade --no-cache \
     && apk add --no-cache ca-certificates \
+    && python -m pip uninstall -y --root-user-action=ignore pip \
+    && rm -rf /usr/local/lib/python*/ensurepip \
     && addgroup -g 1000 appuser \
     && adduser -D -u 1000 -G appuser appuser
 
